@@ -1,0 +1,12 @@
+{% if request.query_params.get('success') %}
+<div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+  Opération effectuée avec succès.
+  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+{% if request.query_params.get('error') == 'exists' %}
+<div class="alert alert-warning alert-dismissible fade show shadow-sm" role="alert">
+  Cet élément existe déjà dans la base de données.
+  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}

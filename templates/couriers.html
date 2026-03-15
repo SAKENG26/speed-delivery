@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %} - Livreurs{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card section-card">
+            <div class="card-body">
+                <h1 class="h4 fw-bold mb-3">Nouveau livreur</h1>
+                <form method="post" action="/couriers" class="d-grid gap-3">
+                    <div>
+                        <label class="form-label">Nom</label>
+                        <input name="name" class="form-control" required>
+                    </div>
+                    <div>
+                        <label class="form-label">Numéro</label>
+                        <input name="phone" class="form-control" required>
+                    </div>
+                    <div>
+                        <label class="form-label">Zone</label>
+                        <input name="zone" class="form-control" required>
+                    </div>
+                    <button class="btn btn-speed" type="submit">Enregistrer le livreur</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card section-card">
+            <div class="card-body">
+                <h1 class="h4 fw-bold mb-3">Liste des livreurs</h1>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Nom</th>
+                                <th>Numéro</th>
+                                <th>Zone</th>
+                                <th>Livraisons</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for row in rows %}
+                            <tr>
+                                <td>{{ row.courier.name }}</td>
+                                <td>{{ row.courier.phone }}</td>
+                                <td>{{ row.courier.zone }}</td>
+                                <td>{{ row.total }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="4" class="text-center text-secondary">Aucun livreur enregistré.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

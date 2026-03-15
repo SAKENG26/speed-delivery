@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %} - Livraisons{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Livraisons</h1>
+        <p class="text-secondary mb-0">Recherche par nom, numéro, date, statut, livreur ou zone.</p>
+    </div>
+    <a href="/deliveries/new" class="btn btn-speed">+ Ajouter une livraison</a>
+</div>
+
+<div class="card section-card mb-4">
+    <div class="card-body">
+        <form method="get" action="/deliveries" class="row g-3">
+            <div class="col-md-6 col-xl-2"><input type="text" name="name" value="{{ request.query_params.get('name', '') }}" class="form-control" placeholder="Nom"></div>
+            <div class="col-md-6 col-xl-2"><input type="text" name="phone" value="{{ request.query_params.get('phone', '') }}" class="form-control" placeholder="Numéro"></div>
+            <div class="col-md-6 col-xl-2"><input type="date" name="delivery_date" value="{{ request.query_params.get('delivery_date', '') }}" class="form-control"></div>
+            <div class="col-md-6 col-xl-2">
+                <select name="status" class="form-select">
+                    <option value="">Tous statuts</option>
+                    {% for s in statuses %}
+                    <option value="{{ s }}" {% if request.query_params.get('status') == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6 col-xl-2">
+                <select name="courier_id" class="form-select">
+                    <option value="">Tous livreurs</option>
+                    {% for courier in couriers %}
+                    <option value="{{ courier.id }}" {% if request.query_params.get('courier_id') == courier.id|string %}selected{% endif %}>{{ courier.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6 col-xl-2"><input type="text" name="zone" value="{{ request.query_params.get('zone', '') }}" class="form-control" placeholder="Zone"></div>
+            <div class="col-12 d-flex gap-2">
+                <button class="btn btn-speed" type="submit">Rechercher</button>
+                <a href="/deliveries" class="btn btn-outline-secondary">Réinitialiser</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card section-card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Référence</th>
+                        <th>Client</th>
+                        <th>Destinataire</th>
+                        <th>Livreur</th>
+                        <th>Zone</th>
+                        <th>Statut</th>
+                        <th>Prix</th>
+                        <th>Commission</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for delivery in deliveries %}
+                    <tr>
+                        <td>{{ delivery.reference }}</td>
+                        <td>
+                            <div class="fw-semibold">{{ delivery.sender_client.name }}</div>
+                            <div class="small text-secondary">{{ delivery.sender_client.phone }}</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">{{ delivery.recipient_name }}</div>
+                            <div class="small text-secondary">{{ delivery.recipient_phone }}</div>
+                        </td>
+                        <td>{{ delivery.courier.name }}</td>
+                        <td>{{ delivery.zone }}</td>
+                        <td><span class="status-pill {% if delivery.status == 'Livrée' %}delivered{% elif delivery.status == 'En attente' %}pending{% else %}cancelled{% endif %}">{{ delivery.status }}</span></td>
+                        <td>{{ '%.0f'|format(delivery.normal_price) }} FCFA</td>
+                        <td>{{ '%.0f'|format(delivery.speed_commission) }} FCFA</td>
+                        <td>{{ delivery.delivery_date }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="9" class="text-center text-secondary">Aucune livraison trouvée.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

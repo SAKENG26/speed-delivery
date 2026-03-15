@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %} - Nouvelle livraison{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="card section-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h1 class="h3 fw-bold mb-1">Nouvelle livraison</h1>
+                        <p class="text-secondary mb-0">Commission Speed Delivery calculée automatiquement : {{ commission }} FCFA</p>
+                    </div>
+                </div>
+                <form method="post" action="/deliveries" class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Client expéditeur</label>
+                        <select name="sender_client_id" class="form-select" required>
+                            <option value="">Choisir un client</option>
+                            {% for client in clients %}
+                            <option value="{{ client.id }}">{{ client.name }} - {{ client.phone }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Date</label>
+                        <input type="date" name="delivery_date" value="{{ today }}" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Nom du destinataire</label>
+                        <input type="text" name="recipient_name" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Numéro du destinataire</label>
+                        <input type="text" name="recipient_phone" class="form-control" required>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">Adresse du destinataire</label>
+                        <input type="text" name="recipient_address" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Zone</label>
+                        <input type="text" name="zone" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Livreur</label>
+                        <select name="courier_id" class="form-select" required>
+                            <option value="">Choisir un livreur</option>
+                            {% for courier in couriers %}
+                            <option value="{{ courier.id }}">{{ courier.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Statut</label>
+                        <select name="status" class="form-select" required>
+                            {% for status in statuses %}
+                            <option value="{{ status }}" {% if status == 'En attente' %}selected{% endif %}>{{ status }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Prix normal</label>
+                        <input type="number" min="0" step="1" name="normal_price" class="form-control" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Notes</label>
+                        <textarea name="notes" rows="3" class="form-control" placeholder="Informations complémentaires..."></textarea>
+                    </div>
+                    <div class="col-12 d-flex flex-wrap gap-2">
+                        <button class="btn btn-speed" type="submit">Enregistrer la livraison</button>
+                        <a href="/deliveries" class="btn btn-outline-secondary">Voir la liste</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card section-card mb-4">
+            <div class="card-body">
+                <h2 class="h5 fw-bold mb-3">Vérifier un destinataire connu</h2>
+                <form method="post" action="/deliveries/lookup-recipient" class="d-grid gap-3">
+                    <div>
+                        <label class="form-label">Nom</label>
+                        <input type="text" name="recipient_name" class="form-control">
+                    </div>
+                    <div>
+                        <label class="form-label">Numéro</label>
+                        <input type="text" name="recipient_phone" class="form-control" required>
+                    </div>
+                    <button class="btn btn-outline-success" type="submit">Vérifier</button>
+                </form>
+                {% if known_match %}
+                <div class="alert alert-success mt-3 mb-0">
+                    <div class="fw-bold mb-2">Destinataire déjà connu</div>
+                    {% if known_match.previous_recipient_delivery %}
+                    <div class="small">Dernière livraison reçue : {{ known_match.previous_recipient_delivery.reference }} le {{ known_match.previous_recipient_delivery.delivery_date }}</div>
+                    <div class="small">Nom enregistré : {{ known_match.previous_recipient_delivery.recipient_name }}</div>
+                    {% endif %}
+                    {% if known_match.existing_client %}
+                    <div class="small mt-2">Cette personne est déjà cliente : {{ known_match.existing_client.name }}</div>
+                    {% endif %}
+                </div>
+                {% elif known_match is not none %}
+                <div class="alert alert-secondary mt-3 mb-0">Aucun historique trouvé pour ce destinataire.</div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card section-card">
+            <div class="card-body">
+                <h2 class="h5 fw-bold mb-3">Rappel métier</h2>
+                <ul class="small text-secondary mb-0 ps-3">
+                    <li>La commission Speed Delivery reste fixe à 300 FCFA.</li>
+                    <li>Le nom et le numéro du destinataire sont toujours sauvegardés.</li>
+                    <li>Quand un ancien destinataire devient client, il est automatiquement reconnu.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

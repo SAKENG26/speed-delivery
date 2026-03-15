@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %} - Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+    <div>
+        <h1 class="h2 fw-bold mb-1">Dashboard</h1>
+        <p class="text-secondary mb-0">Vue d'ensemble de l'activité Speed Delivery.</p>
+    </div>
+    <a href="/deliveries/new" class="btn btn-speed">+ Nouvelle livraison</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><div class="metric-card"><span>Total livraisons</span><strong>{{ stats.total_deliveries }}</strong></div></div>
+    <div class="col-6 col-xl-3"><div class="metric-card success"><span>Livrées</span><strong>{{ stats.delivered }}</strong></div></div>
+    <div class="col-6 col-xl-3"><div class="metric-card warning"><span>En attente</span><strong>{{ stats.pending }}</strong></div></div>
+    <div class="col-6 col-xl-3"><div class="metric-card danger"><span>Annulées</span><strong>{{ stats.cancelled }}</strong></div></div>
+    <div class="col-6 col-xl-3"><div class="metric-card"><span>CA total Speed</span><strong>{{ '%.0f'|format(stats.total_revenue) }} FCFA</strong></div></div>
+    <div class="col-6 col-xl-3"><div class="metric-card"><span>Meilleur client</span><strong>{{ stats.best_client }}</strong><small>{{ stats.best_client_orders }} commande(s)</small></div></div>
+    <div class="col-6 col-xl-3"><div class="metric-card"><span>Meilleur livreur</span><strong>{{ stats.best_courier }}</strong><small>{{ stats.best_courier_deliveries }} livraison(s)</small></div></div>
+    <div class="col-6 col-xl-3"><div class="metric-card"><span>Clients convertis</span><strong>{{ stats.converted_clients }}</strong></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card section-card h-100">
+            <div class="card-body">
+                <h2 class="h5 fw-bold mb-3">Statistiques période</h2>
+                <div class="period-box">
+                    <div><span>Aujourd'hui</span><strong>{{ periods.day.count }} livraisons</strong><small>{{ '%.0f'|format(periods.day.revenue) }} FCFA</small></div>
+                    <div><span>Cette semaine</span><strong>{{ periods.week.count }} livraisons</strong><small>{{ '%.0f'|format(periods.week.revenue) }} FCFA</small></div>
+                    <div><span>Ce mois</span><strong>{{ periods.month.count }} livraisons</strong><small>{{ '%.0f'|format(periods.month.revenue) }} FCFA</small></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card section-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0">Dernières livraisons</h2>
+                    <a href="/deliveries" class="small text-decoration-none">Voir tout</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Réf</th>
+                                <th>Client</th>
+                                <th>Destinataire</th>
+                                <th>Statut</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for delivery in stats.last_deliveries %}
+                            <tr>
+                                <td>{{ delivery.reference }}</td>
+                                <td>{{ delivery.sender_client.name }}</td>
+                                <td>{{ delivery.recipient_name }}</td>
+                                <td><span class="status-pill {% if delivery.status == 'Livrée' %}delivered{% elif delivery.status == 'En attente' %}pending{% else %}cancelled{% endif %}">{{ delivery.status }}</span></td>
+                                <td>{{ delivery.delivery_date }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5" class="text-center text-secondary">Aucune livraison.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card section-card">
+    <div class="card-body">
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
+            <div>
+                <h2 class="h5 fw-bold mb-1">Clients convertis depuis d'anciennes livraisons</h2>
+                <p class="text-secondary mb-0">Personnes d'abord livrées comme destinataires, puis revenues commander elles-mêmes.</p>
+            </div>
+            <div class="badge rounded-pill text-bg-success align-self-start align-self-lg-center px-3 py-2">
+                {{ converted|length }} converti(s)
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Numéro</th>
+                        <th>Zone</th>
+                        <th>Commande(s) ensuite</th>
+                        <th>Livraison d'origine</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for item in converted %}
+                    <tr>
+                        <td>{{ item.client.name }}</td>
+                        <td>{{ item.client.phone }}</td>
+                        <td>{{ item.client.zone }}</td>
+                        <td>{{ item.orders_after }}</td>
+                        <td>
+                            {% if item.source_delivery %}
+                                {{ item.source_delivery.reference }} / {{ item.source_delivery.delivery_date }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="text-center text-secondary">Aucun client converti pour le moment.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
